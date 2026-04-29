@@ -1,0 +1,37 @@
+[project]
+name = "pricetronic-llm"
+version = "0.1.0"
+description = "Local LLM finetune that turns LightGBM SHAP contributions into German price-reason paragraphs."
+requires-python = ">=3.12,<3.14"
+readme = "README.md"
+dependencies = [
+  "mlx-lm>=0.19",
+  "httpx>=0.27",
+  "pymysql>=1.1",
+  "sqlalchemy>=2.0",
+  "pyarrow>=18.0",
+  "pandas>=2.2",
+  "pydantic>=2.9",
+  "python-dotenv>=1.0",
+  "tqdm>=4.66",
+  "typer>=0.12",
+  # Reuse FEATURE_FLAGS catalogue + feature_flag_column() from the ml package
+  # so the two projects stay in lockstep without duplicating the enum list.
+  "pricetronic-ml",
+]
+
+[tool.uv.sources]
+pricetronic-ml = { path = "../PriceTronic_Data/ml", editable = true }
+
+[project.scripts]
+pricetronic-llm-build  = "pricetronic_llm.build_dataset:main"
+pricetronic-llm-train  = "pricetronic_llm.train:main"
+pricetronic-llm-infer  = "pricetronic_llm.infer:main"
+pricetronic-llm-serve  = "pricetronic_llm.serve:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pricetronic_llm"]
